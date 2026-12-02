@@ -80,6 +80,7 @@ Every page's `<body>` gets `lango7-lang-{code}`, and translated pages also get `
 == Changelog ==
 
 = 1.24 =
+* Fixed: with some page-cache plugins, a translated page could be cached under the original address (a Taiwanese contact page showing on /contact/) until the cache was cleared. Lango7 now puts REQUEST_URI back to the address the visitor asked for before the page is cached.
 * Fixed: Settings → Languages showed "Also delete its 0 translations" when removing a language, and logged a PHP warning. It now shows the real number.
 
 = 1.23 =

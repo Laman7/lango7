@@ -35,6 +35,9 @@ final class LanguageRouter {
 	/** The path as requested, before an extension mapped it back (translated slugs). */
 	private string $requested_path = '/';
 
+	/** @var array<string, string> Server path variables as received, put back before the page is cached. */
+	private array $received = array();
+
 	public function __construct( private Languages $languages ) {}
 
 	/**
@@ -77,6 +80,11 @@ final class LanguageRouter {
 		$this->source_path    = $stripped;
 		$this->requested_path = $stripped;
 
+		foreach ( array( 'REQUEST_URI', 'PATH_INFO', 'REDIRECT_URL' ) as $key ) {
+			if ( isset( $_SERVER[ $key ] ) && is_string( $_SERVER[ $key ] ) ) {
+				$this->received[ $key ] = $_SERVER[ $key ]; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- kept as received and only written back.
+			}
+		}
 		$_SERVER['REQUEST_URI'] = $stripped . ( null !== $query ? '?' . $query : '' );
 		$prefix_path            = $this->home_path . '/' . $lang->prefix;
 		// Rewrites the server's own path variables so WordPress routes the stripped path; nothing is output or stored.
@@ -90,6 +98,22 @@ final class LanguageRouter {
 		add_filter( 'redirect_canonical', array( $this, 'keepLanguage' ) );
 		add_filter( 'wp_redirect', array( $this, 'keepLanguage' ) );
 		add_filter( 'do_parse_request', array( $this, 'mapRequest' ), 1 );
+		// Before output buffers are flushed (priority 1): page caches that save
+		// the page then must see "/tw/contact/", not "/contact/".
+		add_action( 'shutdown', array( $this, 'restoreServer' ), 0 );
+	}
+
+	/**
+	 * Put REQUEST_URI (and PATH_INFO, REDIRECT_URL) back to the address the
+	 * visitor asked for. WordPress needed the path without the language prefix
+	 * to find the page; a page cache that keys the page on REQUEST_URI when it
+	 * saves it would otherwise store the translated page under the original
+	 * address, and serve it to every visitor of that address.
+	 */
+	public function restoreServer(): void {
+		foreach ( $this->received as $key => $value ) {
+			$_SERVER[ $key ] = $value;
+		}
 	}
 
 	/**
