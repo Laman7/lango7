@@ -30,8 +30,7 @@
 	var host = document.createElement( 'lango7-editor' );
 	host.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;z-index:2147483000;';
 	var root = host.attachShadow( { mode: 'open' } );
-	root.innerHTML = '<link rel="stylesheet" href="' + data.css + '">' +
-		'<div class="outline" hidden></div>' +
+	root.innerHTML = '<div class="outline" hidden></div>' +
 		'<div class="bar" role="toolbar">' +
 			'<strong></strong><span class="count"></span><span class="alt"></span>' +
 			'<button type="button" class="strings-btn"></button>' +
@@ -53,6 +52,37 @@
 			'<p class="hint"></p>' +
 		'</div>' +
 		'<div class="toast" hidden></div>';
+
+	// Styles: editor.css is enqueued by WordPress (media "not all", so it does not
+	// style the page); copy its rules into the Shadow DOM.
+	( function () {
+		var link = document.getElementById( 'lango7-editor-css' );
+		function adopt() {
+			var css;
+			try {
+				css = Array.prototype.map.call( link.sheet.cssRules, function ( r ) { return r.cssText; } ).join( '\n' );
+			} catch ( e ) {
+				return;
+			}
+			if ( root.adoptedStyleSheets !== undefined && window.CSSStyleSheet && CSSStyleSheet.prototype.replaceSync ) {
+				var sheet = new CSSStyleSheet();
+				sheet.replaceSync( css );
+				root.adoptedStyleSheets = [ sheet ];
+			} else {
+				var style = document.createElement( 'style' );
+				style.textContent = css;
+				root.insertBefore( style, root.firstChild );
+			}
+		}
+		if ( ! link ) {
+			return;
+		}
+		if ( link.sheet && link.sheet.cssRules.length ) {
+			adopt();
+		} else {
+			link.addEventListener( 'load', adopt );
+		}
+	} )();
 	document.body.appendChild( host );
 
 	function $( sel ) {

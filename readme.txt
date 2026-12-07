@@ -80,6 +80,7 @@ Every page's `<body>` gets `lango7-lang-{code}`, and translated pages also get `
 == Changelog ==
 
 = 1.26 =
+* The front-end editor's stylesheet now loads through wp_enqueue_style and is applied inside the editor, instead of being added by JavaScript.
 * The Strings screen now checks that the user may edit the requested language before reading or saving its translations.
 * Cost estimator: Gemini prices now list Gemini 4 Neon, 3.8 Flash and 3.5 Flash-Lite, since Google retired Gemini 2.5 Pro and 2.5 Flash on 1 December 2026.
 * Code standards: database lookups in the cost estimator are prepared inside the query call.

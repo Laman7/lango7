@@ -140,6 +140,9 @@ final class EditMode {
 	}
 
 	public function assets(): void {
+		// The editor's own styles. Loaded with media "not all" so they never touch the
+		// page; editor.js copies the rules into its Shadow DOM.
+		wp_enqueue_style( 'lango7-editor', LANGO7_URL . 'assets/editor/editor.css', array(), \Lango7\Plugin::assetVersion( 'assets/editor/editor.css' ), 'not all' );
 		wp_enqueue_script( 'lango7-editor-core', LANGO7_URL . 'assets/editor/editor-core.js', array(), \Lango7\Plugin::assetVersion( 'assets/editor/editor-core.js' ), true );
 		wp_enqueue_script( 'lango7-chrome-core', LANGO7_URL . 'assets/admin/chrome-core.js', array(), \Lango7\Plugin::assetVersion( 'assets/admin/chrome-core.js' ), true );
 		wp_enqueue_script( 'lango7-editor', LANGO7_URL . 'assets/editor/editor.js', array( 'lango7-editor-core', 'lango7-chrome-core' ), \Lango7\Plugin::assetVersion( 'assets/editor/editor.js' ), true );
@@ -196,7 +199,6 @@ final class EditMode {
 			'chrome'   => Languages::chromeCode( $lang->code ),
 			'source'   => Languages::chromeCode( $this->languages->sourceCode() ),
 			'exit'     => $this->router->urlFor( $lang ),
-			'css'      => LANGO7_URL . 'assets/editor/editor.css?ver=' . \Lango7\Plugin::assetVersion( 'assets/editor/editor.css' ),
 			'services' => $this->services( $lang ),
 			'canApprove' => Approval::can( $lang->code ),
 			'segments' => $segments,
