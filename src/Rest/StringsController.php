@@ -13,6 +13,7 @@ use Lango7\Cache\Purger;
 use Lango7\Editor\EditMode;
 use Lango7\Language;
 use Lango7\Languages;
+use Lango7\Plugin;
 use Lango7\Router\LanguageRouter;
 use Lango7\Store\StringRepository;
 use Lango7\Store\TranslationRepository;
@@ -42,7 +43,9 @@ final class StringsController {
 	) {}
 
 	public function register(): void {
-		$admin = static fn(): bool => current_user_can( 'manage_options' );
+		// Administrators, and only for a language they may edit (when one is given).
+		$admin = static fn( WP_REST_Request $r ): bool => current_user_can( 'manage_options' )
+			&& ( null === $r['lang'] || '' === (string) $r['lang'] || current_user_can( Plugin::LANGUAGE_CAPABILITY, (string) $r['lang'] ) );
 
 		register_rest_route(
 			AdminController::NS,
