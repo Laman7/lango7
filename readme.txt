@@ -4,7 +4,7 @@ Tags: translation, multilingual, translate, hreflang, chrome translate
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.25
+Stable tag: 1.26
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,10 @@ Show content in some languages only: `[lango7_lang code="ms,zh-Hans"]…[/lango7
 Every page's `<body>` gets `lango7-lang-{code}`, and translated pages also get `lango7-translated`, for language-specific CSS. In Bricks, the dynamic tag `{lango7_language}` gives the current language code.
 
 == Changelog ==
+
+= 1.26 =
+* Cost estimator: Gemini prices now list Gemini 4 Neon, 3.8 Flash and 3.5 Flash-Lite, since Google retired Gemini 2.5 Pro and 2.5 Flash on 1 December 2026.
+* Code standards: database lookups in the cost estimator are prepared inside the query call.
 
 = 1.25 =
 * Security and standards: the editor and translation REST routes check the per-language permission before running, database ID lists are fully prepared, and front-end and admin CSS/JS load through the WordPress enqueue functions.

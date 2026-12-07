@@ -72,9 +72,9 @@ final class CostEstimator {
 			array( 'anthropic:claude-opus-5-5', __( 'AI', 'lango7' ), 'Claude Opus 5.5', $ai( 4.0, 20.0 ), '', true ),
 			array( 'anthropic:claude-sonnet-5-5', __( 'AI', 'lango7' ), 'Claude Sonnet 5.5', $ai( 2.0, 10.0 ), '', true ),
 			array( 'anthropic:claude-haiku-5-5', __( 'AI', 'lango7' ), 'Claude Haiku 5.5', $ai( 0.10, 0.50 ), '', true ),
-			array( 'gemini:gemini-2.5-pro', __( 'AI', 'lango7' ), 'Gemini 2.5 Pro', $ai( 1.25, 10.0 ), '', true ),
-			array( 'gemini:gemini-2.5-flash', __( 'AI', 'lango7' ), 'Gemini 2.5 Flash', $ai( 0.30, 2.50 ), '', true ),
-			array( 'gemini:gemini-2.5-flash-lite', __( 'AI', 'lango7' ), 'Gemini 2.5 Flash-Lite', $ai( 0.10, 0.40 ), '', true ),
+			array( 'gemini:gemini-4-neon', __( 'AI', 'lango7' ), 'Gemini 4 Neon', $ai( 3.00, 15.0 ), '', true ),
+			array( 'gemini:gemini-3.8-flash', __( 'AI', 'lango7' ), 'Gemini 3.8 Flash', $ai( 1.50, 7.50 ), '', true ),
+			array( 'gemini:gemini-3.5-flash-lite', __( 'AI', 'lango7' ), 'Gemini 3.5 Flash-Lite', $ai( 0.30, 2.50 ), '', true ),
 		);
 		$out = array_map(
 			static fn( array $s ): array => array_combine( array( 'id', 'group', 'label', 'per_million', 'note', 'pro' ), $s ),
@@ -186,13 +186,16 @@ final class CostEstimator {
 		global $wpdb;
 		$rows = array();
 		foreach ( array_chunk( array_map( 'sha1', $paths ), 300 ) as $chunk ) {
-			$sql = $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- one %s or %d per spread $chunk item.
-				'SELECT DISTINCT s.id, s.chars, s.source_text FROM %i u JOIN %i s ON s.id = u.string_id WHERE u.url_hash IN (' . implode( ',', array_fill( 0, count( $chunk ), '%s' ) ) . ')',
-				Schema::table( 'string_urls' ),
-				Schema::table( 'strings' ),
-				...$chunk
+			$found = $wpdb->get_results(
+				$wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- one %s per spread $chunk item.
+					'SELECT DISTINCT s.id, s.chars, s.source_text FROM %i u JOIN %i s ON s.id = u.string_id WHERE u.url_hash IN (' . implode( ',', array_fill( 0, count( $chunk ), '%s' ) ) . ')',
+					Schema::table( 'string_urls' ),
+					Schema::table( 'strings' ),
+					...$chunk
+				),
+				ARRAY_A
 			);
-			foreach ( (array) $wpdb->get_results( $sql, ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared just above.
+			foreach ( (array) $found as $r ) {
 				$rows[ (int) $r['id'] ] = $r;
 			}
 		}
@@ -205,13 +208,15 @@ final class CostEstimator {
 		foreach ( $this->lango7->languages()->enabled() as $lang ) {
 			$done = array();
 			foreach ( array_chunk( array_keys( $rows ), 500 ) as $chunk ) {
-				$sql = $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- one %s or %d per spread $chunk item.
-					"SELECT DISTINCT string_id FROM %i WHERE lang = %s AND scope = '' AND string_id IN (" . implode( ',', array_fill( 0, count( $chunk ), '%d' ) ) . ')',
-					Schema::table( 'translations' ),
-					$lang->code,
-					...$chunk
+				$ids = $wpdb->get_col(
+					$wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- one %d per spread $chunk item.
+						"SELECT DISTINCT string_id FROM %i WHERE lang = %s AND scope = '' AND string_id IN (" . implode( ',', array_fill( 0, count( $chunk ), '%d' ) ) . ')',
+						Schema::table( 'translations' ),
+						$lang->code,
+						...$chunk
+					)
 				);
-				foreach ( (array) $wpdb->get_col( $sql ) as $id ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared just above.
+				foreach ( (array) $ids as $id ) {
 					$done[ (int) $id ] = true;
 				}
 			}
