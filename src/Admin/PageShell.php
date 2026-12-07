@@ -41,7 +41,7 @@ final class PageShell {
 		</aside></div>
 		<?php
 		// Line the card up with the page's first card, below the title and links.
-		wp_print_inline_script_tag( '(function(){var c=document.querySelector(".lango7-pro-card"),l=c&&c.parentNode,f=l&&l.querySelector(".lango7-page-nav ~ .lango7-card, .lango7-page-nav ~ * .lango7-card");function a(){c.style.marginTop=f&&innerWidth>=1600?Math.max(0,f.getBoundingClientRect().top-l.getBoundingClientRect().top)+"px":"";}if(c){a();addEventListener("resize",a);addEventListener("load",a);}})();' );
+		wp_enqueue_script( 'lango7-pro-card', LANGO7_URL . 'assets/admin/pro-card.js', array(), (string) filemtime( LANGO7_DIR . 'assets/admin/pro-card.js' ), true );
 	}
 
 	/**

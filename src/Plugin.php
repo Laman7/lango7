@@ -72,7 +72,7 @@ final class Plugin {
 
 		add_action( 'template_redirect', fn() => $this->buffer()->maybeStart(), PHP_INT_MAX - 10 );
 		add_action( 'wp_head', fn() => $this->hreflang()->render(), 1 );
-		add_action( 'wp_head', fn() => Translation\TextDirection::render( $this->router()->current() ), 2 );
+		add_action( 'wp_enqueue_scripts', fn() => Translation\TextDirection::enqueue( $this->router()->current() ) );
 		add_action( 'wp_sitemaps_init', fn( \WP_Sitemaps $s ) => Sitemap::register( $s, $this->languages(), $this->router(), $this->settings() ) );
 		add_action( Jobs::HOOK, fn() => $this->jobs()->run() );
 		add_action(

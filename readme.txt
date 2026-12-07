@@ -4,7 +4,7 @@ Tags: translation, multilingual, translate, hreflang, chrome translate
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.24
+Stable tag: 1.25
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,9 @@ Show content in some languages only: `[lango7_lang code="ms,zh-Hans"]…[/lango7
 Every page's `<body>` gets `lango7-lang-{code}`, and translated pages also get `lango7-translated`, for language-specific CSS. In Bricks, the dynamic tag `{lango7_language}` gives the current language code.
 
 == Changelog ==
+
+= 1.25 =
+* Security and standards: the editor and translation REST routes check the per-language permission before running, database ID lists are fully prepared, and front-end and admin CSS/JS load through the WordPress enqueue functions.
 
 = 1.24 =
 * Fixed: with some page-cache plugins, a translated page could be cached under the original address (a Taiwanese contact page showing on /contact/) until the cache was cleared. Lango7 now puts REQUEST_URI back to the address the visitor asked for before the page is cached.

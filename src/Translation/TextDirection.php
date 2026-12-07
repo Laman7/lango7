@@ -52,9 +52,11 @@ final class TextDirection {
 			. ':where(input[type=email],input[type=url],input[type=tel],input[type=number],code,pre,kbd,samp){direction:ltr}';
 	}
 
-	public static function render( ?Language $lang ): void {
+	public static function enqueue( ?Language $lang ): void {
 		if ( self::textOnly( $lang ) ) {
-			echo '<style id="lango7-rtl-text">' . self::css() . "</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed CSS.
+			wp_register_style( 'lango7-rtl-text', false, array(), LANGO7_VERSION );
+			wp_enqueue_style( 'lango7-rtl-text' );
+			wp_add_inline_style( 'lango7-rtl-text', self::css() );
 		}
 	}
 }

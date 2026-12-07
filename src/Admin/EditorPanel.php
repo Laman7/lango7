@@ -98,7 +98,7 @@ final class EditorPanel {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'translate' ),
-				'permission_callback' => static fn( WP_REST_Request $r ): bool => current_user_can( 'edit_post', (int) $r['id'] ),
+				'permission_callback' => static fn( WP_REST_Request $r ): bool => current_user_can( 'edit_post', (int) $r['id'] ) && current_user_can( Plugin::LANGUAGE_CAPABILITY, (string) $r['lang'] ),
 				'args'                => array(
 					'id'     => array(
 						'type'     => 'integer',

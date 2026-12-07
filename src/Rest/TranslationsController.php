@@ -43,7 +43,9 @@ final class TranslationsController {
 	) {}
 
 	public function register(): void {
-		$can = static fn(): bool => current_user_can( Plugin::CAPABILITY );
+		// People who can translate, and only for a language they may edit.
+		$can = static fn( WP_REST_Request $r ): bool => current_user_can( Plugin::CAPABILITY )
+			&& ( null === $r['lang'] || '' === (string) $r['lang'] || current_user_can( Plugin::LANGUAGE_CAPABILITY, (string) $r['lang'] ) );
 		register_rest_route(
 			AdminController::NS,
 			'/translations',

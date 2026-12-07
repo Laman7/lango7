@@ -196,7 +196,8 @@ final class StringRepository {
 		$redo_ids = array_slice( array_map( 'intval', $redo_ids ), 0, 5000 );
 		if ( null === $string_hash && $redo_ids ) {
 			// Strings to do again: their current translation (unlocked) stays live until replaced.
-			$hash_sql = '(t.id IS NULL OR (t.locked = 0 AND s.id IN (' . implode( ',', $redo_ids ) . ')))';
+			$hash_sql = '(t.id IS NULL OR (t.locked = 0 AND s.id IN (' . implode( ',', array_fill( 0, count( $redo_ids ), '%d' ) ) . ')))';
+			array_push( $args, ...$redo_ids );
 		}
 		if ( null !== $string_hash ) {
 			$hash_sql = $include_locked ? 's.hash = %s' : 's.hash = %s AND (t.id IS NULL OR t.locked = 0)';
@@ -238,9 +239,10 @@ final class StringRepository {
 		if ( $redo_ids ) {
 			$redo = (int) $wpdb->get_var(
 				$wpdb->prepare(
-					'SELECT COUNT(*) FROM %i t WHERE t.lang = %s AND t.scope = \'\' AND t.locked = 0 AND t.string_id IN (' . implode( ',', $redo_ids ) . ')', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers only.
+					'SELECT COUNT(*) FROM %i t WHERE t.lang = %s AND t.scope = \'\' AND t.locked = 0 AND t.string_id IN (' . implode( ',', array_fill( 0, count( $redo_ids ), '%d' ) ) . ')',
 					Schema::table( 'translations' ),
-					$lang
+					$lang,
+					...$redo_ids
 				)
 			);
 		}
