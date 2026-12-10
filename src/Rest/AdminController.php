@@ -217,6 +217,7 @@ final class AdminController {
 				'max_segments'      => min( 2000, max( 10, (int) ( $p['max_segments'] ?? $this->settings->get( 'max_segments' ) ) ) ),
 				'batch_chars'       => min( 30000, max( 500, (int) ( $p['batch_chars'] ?? $this->settings->get( 'batch_chars' ) ) ) ),
 				'uninstall'         => 'drop' === ( $p['uninstall'] ?? $this->settings->get( 'uninstall' ) ) ? 'drop' : 'keep',
+				'drop_numbers'      => (int) ! empty( $p['drop_numbers'] ?? $this->settings->get( 'drop_numbers' ) ),
 				'news'              => (int) ! empty( $p['news'] ?? $this->settings->get( 'news' ) ),
 			)
 		);

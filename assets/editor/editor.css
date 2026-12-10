@@ -67,6 +67,8 @@ button { font: inherit; cursor: pointer; }
 .msg { margin: 8px 0 0; font-size: 13px; }
 .msg:empty { display: none; }
 .msg.is-error { color: #b32d2e; }
+.msg .drop-numbers { display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 6px; border: 1px solid #b32d2e; background: #fff; color: #b32d2e; }
+.msg .drop-numbers:hover { background: #fcf0f1; }
 .actions { display: flex; gap: 8px; margin-top: 12px; }
 .actions button { padding: 6px 12px; border-radius: 6px; border: 1px solid #8c8f94; background: #f6f7f7; color: #1d2327; }
 .actions .primary { background: #2271b1; border-color: #2271b1; color: #fff; }

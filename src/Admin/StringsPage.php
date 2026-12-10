@@ -68,6 +68,7 @@ final class StringsPage {
 							array_filter( $this->languages->enabled(), static fn( Language $l ): bool => TranslationRepository::UNAPPROVED === TranslationRepository::machineStatus( $l->code ) )
 						)
 					),
+					'dropNumbers' => (bool) ( new \Lango7\Settings() )->get( 'drop_numbers' ),
 					'i18n'      => array(
 						'machine'       => __( 'Machine', 'lango7' ),
 						'unapproved'    => __( 'Awaiting approval', 'lango7' ),
@@ -108,6 +109,10 @@ final class StringsPage {
 						'kindTitle'     => __( 'Title', 'lango7' ),
 						/* translators: %s: the marked pieces, e.g. "[1 1]". */
 						'missing'       => __( 'Keep every marked piece (links, formatting, numbers) exactly once. Check: %s', 'lango7' ),
+						/* translators: %s: the missing numbers. */
+						'numbersGone'   => __( 'This edit leaves out: %s. Formatting and links must stay, but numbers can be removed.', 'lango7' ),
+						/* translators: %s: the numbers that will be removed. */
+						'dropNumbers'   => __( 'Save without %s', 'lango7' ),
 						'emptyText'     => __( 'The translation cannot be empty.', 'lango7' ),
 						'emptySaved'    => __( 'Saved empty translation', 'lango7' ),
 						'savedEdit'     => __( 'Saved. Your wording stays until you edit or translate this row again.', 'lango7' ),

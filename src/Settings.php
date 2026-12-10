@@ -33,6 +33,7 @@ final class Settings {
 			'batch_chars'       => 5000,
 			'daily_cap'         => 200000,
 			'uninstall'         => 'keep',
+			'drop_numbers'      => 1, // Editors may remove a number from a translation after confirming.
 			'news'              => 0, // Off until an administrator turns it on (no request to lango7.com before that).
 		) );
 	}

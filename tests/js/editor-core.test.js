@@ -48,18 +48,18 @@ test( 'render never lets typed text become markup', function () {
 } );
 
 test( 'check finds missing protected and extra placeholders', function () {
-	assert.deepStrictEqual( core.check( src, 'Hubungi <1>kami</1> <n1/>', occ ), { missing: [ '<2/>' ], extra: [], order: false } );
+	assert.deepStrictEqual( core.check( src, 'Hubungi <1>kami</1> <n1/>', occ ), { missing: [ '<2/>' ], numbers: [], extra: [], order: false } );
 	assert.deepStrictEqual( core.check( src, src + '<2/>', occ ).extra, [ '<2/>' ] );
-	assert.deepStrictEqual( core.check( src, 'jimat <n1/> <2/> <1>x</1>', occ ), { missing: [], extra: [], order: false } );
+	assert.deepStrictEqual( core.check( src, 'jimat <n1/> <2/> <1>x</1>', occ ), { missing: [], numbers: [], extra: [], order: false } );
 	assert.deepStrictEqual( core.check( src, 'Hubungi kami <2/>', occ ).missing, [ '<1>', '<n1/>' ] );
 } );
 
 test( 'styling may be dropped or added, links may not', function () {
 	var sOcc = { tags: { 1: [ '<span class="hl">', '</span>' ], 3: [ '<a href="/x">', '</a>' ] }, whole: { 2: '<br>' }, n: {} };
 	var s = 'Ops,<2/> <1>no chaos</1> <3>here</3>';
-	assert.deepStrictEqual( core.check( s, 'Ops, no chaos <3>aqui</3>', sOcc ), { missing: [], extra: [], order: false } );
+	assert.deepStrictEqual( core.check( s, 'Ops, no chaos <3>aqui</3>', sOcc ), { missing: [], numbers: [], extra: [], order: false } );
 	assert.deepStrictEqual( core.check( s, 'Ops <1>sin</1>', sOcc ).missing, [ '<3>' ] );
-	assert.deepStrictEqual( core.check( s, '<b>Ops</b><br/><i>x</i> <3>y</3>', sOcc ), { missing: [], extra: [], order: false } );
+	assert.deepStrictEqual( core.check( s, '<b>Ops</b><br/><i>x</i> <3>y</3>', sOcc ), { missing: [], numbers: [], extra: [], order: false } );
 	assert.strictEqual( core.check( s, '<b>Ops <3>y</b></3>', sOcc ).order, true );
 	assert.deepStrictEqual( core.check( s, '<1>a</1><1>b</1> <3>y</3>', sOcc ).extra, [ '<1>', '</1>' ] );
 	assert.strictEqual( core.label( '1', sOcc ), 'styled text' );
@@ -84,6 +84,11 @@ test( 'plain text and labels', function () {
 	assert.strictEqual( core.label( '1', occ ), 'link' );
 	assert.strictEqual( core.label( '2', occ ), 'image' );
 	assert.strictEqual( core.label( 'n1', occ ), '20' );
+} );
+
+test( 'check lists missing numbers apart', function () {
+	assert.deepStrictEqual( core.check( '<n1/>/<n2/> Customer', '客戶服務', {} ), { missing: [ '<n1/>', '<n2/>' ], numbers: [ '<n1/>', '<n2/>' ], extra: [], order: false } );
+	assert.deepStrictEqual( core.check( src, 'Hubungi <1>kami</1>', occ ).numbers, [ '<n1/>' ] );
 } );
 
 console.log( passed + ' tests, ' + failed + ' failed' );

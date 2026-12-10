@@ -201,6 +201,7 @@ final class EditMode {
 			'exit'     => $this->router->urlFor( $lang ),
 			'services' => $this->services( $lang ),
 			'canApprove' => Approval::can( $lang->code ),
+			'dropNumbers' => (bool) ( new \Lango7\Settings() )->get( 'drop_numbers' ),
 			'segments' => $segments,
 			'occ'      => $this->occurrences,
 			'i18n'     => $this->strings(),
@@ -319,6 +320,10 @@ final class EditMode {
 			'revertedSrc' => __( 'Edit removed. This text shows in the original language until the next Translate with Chrome run.', 'lango7' ),
 			/* translators: %s: the missing items. */
 			'missing'     => __( 'Links, images, buttons and numbers can be moved but not removed. Missing: %s', 'lango7' ),
+			/* translators: %s: the missing numbers. */
+			'numbersGone' => __( 'This edit leaves out: %s. Links, images and buttons must stay, but numbers can be removed.', 'lango7' ),
+			/* translators: %s: the numbers that will be removed. */
+			'dropNumbers' => __( 'Save without %s', 'lango7' ),
 			'extra'       => __( 'Each mark from the original can appear only once.', 'lango7' ),
 			'order'       => __( 'A pair of marks is out of order: each closing mark must come after its opening mark, and pairs cannot cross.', 'lango7' ),
 			'bold'        => __( 'Bold (Ctrl/⌘ + B): select words first', 'lango7' ),

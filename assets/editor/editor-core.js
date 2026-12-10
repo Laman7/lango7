@@ -139,7 +139,11 @@
 		var missing = Object.keys( want ).filter( function ( t ) {
 			return ! count[ t ] && '/' !== t.charAt( 1 ) && isProtected( t.replace( /[<>/]/g, '' ), occ );
 		} );
-		return { missing: missing, extra: extra, order: order || stack.length > 0 };
+		// Numbers among the missing: a site may let editors remove these (drop_numbers).
+		var numbers = missing.filter( function ( t ) {
+			return 'n' === t.replace( /[<>/]/g, '' ).charAt( 0 );
+		} );
+		return { missing: missing, numbers: numbers, extra: extra, order: order || stack.length > 0 };
 	}
 
 	/**

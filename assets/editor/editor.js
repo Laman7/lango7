@@ -453,7 +453,7 @@
 		} );
 	}
 
-	function save() {
+	function save( dropNumbers ) {
 		if ( ! current ) {
 			return Promise.resolve();
 		}
@@ -470,10 +470,26 @@
 			return Promise.reject( new Error( t.empty ) );
 		}
 		var diff = core.check( segments[ c.hash ].s, text, c.occ );
-		if ( diff.missing.length ) {
-			say( t.missing.replace( '%s', diff.missing.map( function ( tok ) {
+		var onlyNumbers = diff.missing.length > 0 && diff.numbers.length === diff.missing.length && !! data.dropNumbers;
+		if ( diff.missing.length && ! ( onlyNumbers && true === dropNumbers ) ) {
+			var names = diff.missing.map( function ( tok ) {
 				return core.label( tok.replace( /[<>/]/g, '' ), c.occ );
-			} ).join( ', ' ) ), 'error' );
+			} ).join( ', ' );
+			if ( onlyNumbers ) {
+				// Numbers may be removed on this site: ask once, then save without them.
+				say( t.numbersGone.replace( '%s', names ), 'error' );
+				var drop = document.createElement( 'button' );
+				drop.type = 'button';
+				drop.className = 'drop-numbers';
+				drop.textContent = t.dropNumbers.replace( '%s', names );
+				drop.addEventListener( 'click', function () {
+					save( true ).catch( function () {} );
+				} );
+				msg.appendChild( document.createTextNode( ' ' ) );
+				msg.appendChild( drop );
+			} else {
+				say( t.missing.replace( '%s', names ), 'error' );
+			}
 			return Promise.reject( new Error( 'missing' ) );
 		}
 		if ( diff.extra.length || diff.order ) {

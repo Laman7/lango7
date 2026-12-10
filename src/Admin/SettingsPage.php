@@ -237,6 +237,11 @@ final class SettingsPage {
 								<p class="description"><?php esc_html_e( 'CSS selectors: tag, #id, .class, [attribute]. Elements with translate="no" or class "notranslate" are always skipped.', 'lango7' ); ?></p>
 							</td>
 						</tr>
+						<tr>
+							<th scope="row"><?php esc_html_e( 'Numbers in edits', 'lango7' ); ?></th>
+							<td><input type="hidden" name="drop_numbers" value="0"><label><input type="checkbox" name="drop_numbers" value="1" <?php checked( (bool) $s['drop_numbers'] ); ?>> <?php esc_html_e( 'Numbers can be removed', 'lango7' ); ?></label>
+								<p class="description"><?php esc_html_e( 'When an edit leaves out a number from the original, e.g. 24/7, the editor asks to confirm instead of blocking the save. Links, images and buttons must always stay.', 'lango7' ); ?></p></td>
+						</tr>
 					</table>
 					<details class="lango7-advanced">
 						<summary><?php echo esc_html( $server ? __( 'Performance, news and uninstall', 'lango7' ) : __( 'News and uninstall', 'lango7' ) ); ?></summary>

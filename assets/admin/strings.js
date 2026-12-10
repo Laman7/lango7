@@ -114,19 +114,31 @@
 		cell.appendChild( el( 'p', { class: 'lango7-str-buttons' }, [ save, cancel ] ) );
 		box.focus();
 
-		function submit() {
+		function submit( dropNumbers ) {
 			var text = read( box );
 			var empty = text === '';
-		if ( ! empty ) {
+			if ( ! empty ) {
 				if ( ! core.plain( text, {} ) && ! /<\d+\/>/.test( text ) ) {
 					msg.textContent = t.emptyText;
 					return;
 				}
 				var diff = core.check( r.source, text );
-				if ( diff.missing.length || diff.extra.length ) {
-					msg.textContent = lib.format( t.missing, diff.missing.concat( diff.extra ).map( function ( token ) {
+				var onlyNumbers = ! diff.extra.length && diff.missing.length > 0 && diff.numbers.length === diff.missing.length && !! cfg.dropNumbers;
+				if ( ( diff.missing.length || diff.extra.length ) && ! ( onlyNumbers && true === dropNumbers ) ) {
+					var names = diff.missing.concat( diff.extra ).map( function ( token ) {
 						return chipText( core.parse( token )[ 0 ] );
-					} ).join( ' ' ) );
+					} ).join( ' ' );
+					if ( onlyNumbers ) {
+						// Numbers may be removed on this site: ask once, then save without them.
+						msg.textContent = lib.format( t.numbersGone, names ) + ' ';
+						var drop = el( 'button', { type: 'button', class: 'button button-small', text: lib.format( t.dropNumbers, names ) } );
+						drop.addEventListener( 'click', function () {
+							submit( true );
+						} );
+						msg.appendChild( drop );
+					} else {
+						msg.textContent = lib.format( t.missing, names );
+					}
 					return;
 				}
 			}
@@ -143,7 +155,9 @@
 				msg.textContent = e.message;
 			} );
 		}
-		save.addEventListener( 'click', submit );
+		save.addEventListener( 'click', function () {
+			submit();
+		} );
 		cancel.addEventListener( 'click', draw );
 		box.addEventListener( 'keydown', function ( e ) {
 			if ( e.key === 'Escape' ) {
