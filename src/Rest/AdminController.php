@@ -15,6 +15,7 @@ use Lango7\Html\UrlMatcher;
 use Lango7\Language;
 use Lango7\Languages;
 use Lango7\Log;
+use Lango7\Plugin;
 use Lango7\Queue\Jobs;
 use Lango7\Router\LanguageRouter;
 use Lango7\Security\KeyVault;
@@ -53,6 +54,8 @@ final class AdminController {
 
 	public function register(): void {
 		$admin = static fn(): bool => current_user_can( 'manage_options' );
+		// Resetting machine translations: the user may edit the language given, or every enabled language when none is.
+		$reset = fn( WP_REST_Request $r ): bool => current_user_can( 'manage_options' ) && $this->canEditLanguages( (string) ( $r->get_json_params()['lang'] ?? '' ) );
 
 		register_rest_route(
 			self::NS,
@@ -85,7 +88,7 @@ final class AdminController {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'warm' ),
-				'permission_callback' => $admin,
+				'permission_callback' => fn( WP_REST_Request $r ): bool => current_user_can( 'manage_options' ) && $this->canEditLanguages( (string) ( $r->get_json_params()['lang'] ?? ( $this->languages->enabled()[0]->code ?? '' ) ) ),
 			)
 		);
 		register_rest_route(
@@ -103,7 +106,7 @@ final class AdminController {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'removeLanguage' ),
-				'permission_callback' => $admin,
+				'permission_callback' => fn( WP_REST_Request $r ): bool => current_user_can( 'manage_options' ) && $this->canEditLanguages( (string) ( $r->get_json_params()['code'] ?? '' ) ?: '-' ),
 			)
 		);
 		register_rest_route(
@@ -121,7 +124,7 @@ final class AdminController {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'retranslate' ),
-				'permission_callback' => $admin,
+				'permission_callback' => $reset,
 			)
 		);
 	}
@@ -347,6 +350,21 @@ final class AdminController {
 
 	public function status(): WP_REST_Response {
 		return new WP_REST_Response( $this->statusData() );
+	}
+
+	/**
+	 * The current user may edit one language, or every enabled language when $code is ''.
+	 */
+	public function canEditLanguages( string $code ): bool {
+		if ( '' !== $code ) {
+			return null !== $this->languages->byCode( $code ) && current_user_can( Plugin::LANGUAGE_CAPABILITY, $code );
+		}
+		foreach ( $this->languages->enabled() as $lang ) {
+			if ( ! current_user_can( Plugin::LANGUAGE_CAPABILITY, $lang->code ) ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	public function retranslate( WP_REST_Request $request ): WP_REST_Response {

@@ -125,7 +125,8 @@ final class StringsController {
 			array(
 				'methods'             => 'DELETE',
 				'callback'            => array( $this, 'deleteOrphans' ),
-				'permission_callback' => $admin,
+				// Orphans are removed with their translations in every language, so the user must be able to edit them all.
+				'permission_callback' => fn(): bool => current_user_can( 'manage_options' ) && $this->canEditAll(),
 			)
 		);
 	}
@@ -255,6 +256,15 @@ final class StringsController {
 				'counts'     => $this->counts( $lang ),
 			)
 		);
+	}
+
+	private function canEditAll(): bool {
+		foreach ( $this->languages->enabled() as $lang ) {
+			if ( ! current_user_can( Plugin::LANGUAGE_CAPABILITY, $lang->code ) ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	public function deleteOrphans(): WP_REST_Response {
