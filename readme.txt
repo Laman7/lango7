@@ -4,7 +4,7 @@ Tags: translation, multilingual, translate, hreflang, chrome translate
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.28
+Stable tag: 1.29
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,9 @@ Show content in some languages only: `[lango7_lang code="ms,zh-Hans"]…[/lango7
 Every page's `<body>` gets `lango7-lang-{code}`, and translated pages also get `lango7-translated`, for language-specific CSS. In Bricks, the dynamic tag `{lango7_language}` gives the current language code.
 
 == Changelog ==
+
+= 1.29 =
+* Cost estimator: OpenAI prices now list GPT-6.2 Sol, GPT-6.1 Terra and GPT-6 Luna, since OpenAI shut down GPT-5, GPT-5 mini and GPT-5 nano on 11 December 2026.
 
 = 1.28 =
 * Security: resetting machine translations, deleting unused strings, removing a language and warming a language now check that the user may edit the languages affected, not only that they are an administrator.
