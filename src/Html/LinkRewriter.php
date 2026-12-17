@@ -75,7 +75,7 @@ final class LinkRewriter {
 
 		$segments = explode( '/', trim( $rel, '/' ) );
 		$first    = $segments[0];
-		if ( in_array( $first, $this->prefixes, true ) || str_starts_with( $first, 'wp-' ) || 'xmlrpc.php' === $first || 'robots.txt' === $first ) {
+		if ( in_array( $first, $this->prefixes, true ) || in_array( $first, array( 'wp-admin', 'wp-content', 'wp-includes', 'wp-json' ), true ) || ( str_starts_with( $first, 'wp-' ) && str_ends_with( $first, '.php' ) ) || 'xmlrpc.php' === $first || 'robots.txt' === $first ) {
 			return null;
 		}
 		$last = end( $segments );
