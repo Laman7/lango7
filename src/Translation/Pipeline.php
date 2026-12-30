@@ -272,7 +272,13 @@ final class Pipeline {
 	 * Internal links, canonical, og:url, pagination links and <html lang dir>.
 	 */
 	private function rewriteDocument( Node $root, Applier $applier, Language $lang, PageContext $page ): void {
-		$links     = $this->router->linkRewriter( \Lango7\Exclusions::patterns() );
+		/**
+		 * Paths whose links keep pointing at the original page in this language.
+		 *
+		 * @param string[] $patterns Path patterns relative to the site root (see UrlMatcher).
+		 * @param Language $lang
+		 */
+		$links     = $this->router->linkRewriter( (array) apply_filters( 'lango7_link_exclusions', \Lango7\Exclusions::patterns(), $lang ) );
 		$head      = null;
 		$canonical = false;
 

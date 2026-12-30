@@ -4,7 +4,7 @@ Tags: translation, multilingual, translate, hreflang, chrome translate
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.30
+Stable tag: 1.31
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,9 @@ Show content in some languages only: `[lango7_lang code="ms,zh-Hans"]…[/lango7
 Every page's `<body>` gets `lango7-lang-{code}`, and translated pages also get `lango7-translated`, for language-specific CSS. In Bricks, the dynamic tag `{lango7_language}` gives the current language code.
 
 == Changelog ==
+
+= 1.31 =
+* Developers: new filter `lango7_link_exclusions` sets which links keep pointing at the original page in one language.
 
 = 1.30 =
 * Fix: pages whose slug starts with "wp-" (e.g. /wp-translation-service) now get the language prefix in links and the canonical. Only real WordPress paths such as wp-admin, wp-content, wp-json and wp-login.php are skipped.
