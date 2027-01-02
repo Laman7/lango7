@@ -13,6 +13,7 @@ namespace Lango7\Admin;
 
 use Lango7\Cache\Purger;
 use Lango7\Plugin;
+use Lango7\Security\LanguageAccess;
 
 final class RetranslateTool {
 
@@ -91,7 +92,15 @@ final class RetranslateTool {
 			wp_safe_redirect( ToolsPage::url( self::TAB ) );
 			exit;
 		}
-		$deleted = $this->lango7->translations()->resetMachine( '' === $code ? null : $code );
+		// "All" means the enabled languages: translations kept for removed ones stay.
+		$targets = '' === $code ? $codes : array( $code );
+		if ( ! LanguageAccess::canAll( $targets, static fn( string $c ): bool => current_user_can( Plugin::LANGUAGE_CAPABILITY, $c ) ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'lango7' ), 403 );
+		}
+		$deleted = 0;
+		foreach ( $targets as $one ) {
+			$deleted += $this->lango7->translations()->resetMachine( $one );
+		}
 		Purger::purgeAll();
 		PendingBar::flush();
 		UntranslatedReport::flush();

@@ -259,12 +259,9 @@ final class StringsController {
 	}
 
 	private function canEditAll(): bool {
-		foreach ( $this->languages->enabled() as $lang ) {
-			if ( ! current_user_can( Plugin::LANGUAGE_CAPABILITY, $lang->code ) ) {
-				return false;
-			}
-		}
-		return true;
+		// Deleting a string deletes it in every stored language, removed ones included.
+		$codes = array_merge( array_map( static fn( $l ): string => $l->code, $this->languages->enabled() ), $this->translations->storedLanguages() );
+		return \Lango7\Security\LanguageAccess::canAll( $codes, static fn( string $c ): bool => current_user_can( Plugin::LANGUAGE_CAPABILITY, $c ) );
 	}
 
 	public function deleteOrphans(): WP_REST_Response {

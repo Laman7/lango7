@@ -19,6 +19,7 @@ use Lango7\Plugin;
 use Lango7\Queue\Jobs;
 use Lango7\Router\LanguageRouter;
 use Lango7\Security\KeyVault;
+use Lango7\Security\LanguageAccess;
 use Lango7\Security\SpendCap;
 use Lango7\Settings;
 use Lango7\Admin\SettingsPage;
@@ -209,6 +210,13 @@ final class AdminController {
 			$rows[] = $merged;
 		}
 
+		// Removing or changing a language needs permission for it; a new site language affects them all.
+		$before  = array_map( static fn( Language $l ): array => $l->toArray(), $this->languages->enabled() );
+		$touched = $source !== $this->languages->sourceCode() ? array_column( $before, 'code' ) : LanguageAccess::affected( $before, $rows );
+		if ( ! LanguageAccess::canAll( $touched, static fn( string $c ): bool => current_user_can( Plugin::LANGUAGE_CAPABILITY, $c ) ) ) {
+			return new WP_Error( 'lango7_forbidden', __( 'You are not allowed to remove or change one of these languages.', 'lango7' ), array( 'status' => 403 ) );
+		}
+
 		$this->settings->update(
 			array(
 				'source_lang'       => $source,
@@ -369,7 +377,11 @@ final class AdminController {
 
 	public function retranslate( WP_REST_Request $request ): WP_REST_Response {
 		$code    = (string) ( $request->get_json_params()['lang'] ?? '' );
-		$deleted = $this->translations->resetMachine( '' === $code ? null : $code );
+		// "All" means the enabled languages: translations kept for removed ones stay.
+		$deleted = 0;
+		foreach ( '' === $code ? array_map( static fn( Language $l ): string => $l->code, $this->languages->enabled() ) : array( $code ) as $one ) {
+			$deleted += $this->translations->resetMachine( $one );
+		}
 		Purger::purgeAll();
 		return new WP_REST_Response(
 			array(

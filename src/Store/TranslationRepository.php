@@ -454,6 +454,14 @@ final class TranslationRepository {
 	}
 
 	/**
+	 * @return string[] Every language with stored translations, removed ones included.
+	 */
+	public function storedLanguages(): array {
+		global $wpdb;
+		return array_map( 'strval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT lang FROM %i', Schema::table( 'translations' ) ) ) );
+	}
+
+	/**
 	 * @return array<string, int> status => count, for one language.
 	 */
 	public function statusCounts( string $lang ): array {

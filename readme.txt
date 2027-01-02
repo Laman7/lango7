@@ -4,7 +4,7 @@ Tags: translation, multilingual, translate, hreflang, chrome translate
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.31
+Stable tag: 1.32
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,11 @@ Show content in some languages only: `[lango7_lang code="ms,zh-Hans"]…[/lango7
 Every page's `<body>` gets `lango7-lang-{code}`, and translated pages also get `lango7-translated`, for language-specific CSS. In Bricks, the dynamic tag `{lango7_language}` gives the current language code.
 
 == Changelog ==
+
+= 1.32 =
+* Security: saving settings now checks your permission for each language it would remove or change.
+* Security: "All languages" reset, including the Retranslate tool, now covers only enabled languages you can edit. Translations kept for removed languages stay.
+* Security: deleting orphaned strings now needs permission for every language with stored translations.
 
 = 1.31 =
 * Developers: new filter `lango7_link_exclusions` sets which links keep pointing at the original page in one language.
